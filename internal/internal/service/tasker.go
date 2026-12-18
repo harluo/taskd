@@ -103,7 +103,17 @@ func (t *Tasker) Archive(task task.Task) (err error) {
 	return
 }
 
-func (t *Tasker) Failed(_ task.Task) (err error) {
+func (t *Tasker) Failed(task task.Task) (err error) {
+	_task := new(model.Task)
+	_task.Id = task.Id()
+	if exists, ge := t.task.Get(context.Background(), _task); nil != ge {
+		err = ge
+	} else if !exists {
+		err = exception.New().Message("任务不存在").Field(field.New("task", task)).Build()
+	} else if _, ae := t.task.Delete(context.Background(), _task); nil != ae {
+		err = ae
+	}
+
 	return
 }
 
